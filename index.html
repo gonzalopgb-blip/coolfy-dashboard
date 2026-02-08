@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ Operations Assurance — Coolfy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#F0F2F5;min-height:100vh;padding:14px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ─── COLORS ─── */
+:root{
+  --blue:#1A5365;--blueL:#658398;--card:#FFFFFF;--bg:#F0F2F5;
+  --red:#C62828;--orange:#E65100;--amber:#F57F17;--green:#2E7D32;
+  --purple:#5E35B1;--teal:#00695C;--brown:#4E342E;--pink:#880E4F;
+  --navy:#1565C0;--emerald:#00796B;--crimson:#AD1457;
+}
+
+/* ─── HEADER ─── */
+.header{background:linear-gradient(135deg,#0F2B36 0%,#1A5365 60%,#1E6B82 100%);border-radius:18px;padding:22px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;top:-60px;right:-40px;width:250px;height:250px;background:radial-gradient(circle,rgba(255,255,255,.04) 0%,transparent 70%);border-radius:50%}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;position:relative;z-index:1}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.header .sub{font-size:12px;opacity:.5;margin-top:4px;font-weight:500}
+
+/* ─── SUMMARY CARDS ─── */
+.summary{display:flex;gap:10px;margin-bottom:18px;position:relative;z-index:1}
+.summary-card{border-radius:12px;padding:10px 18px;flex:1}
+.summary-card .label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;opacity:.75;font-weight:600}
+.summary-card .val{font-weight:800;letter-spacing:-1px}
+
+/* ─── CONFIG PANEL ─── */
+.config-panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 18px;margin-bottom:18px;position:relative;z-index:1}
+.config-panel label{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:6px}
+.config-panel input{width:100%;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:white;font-size:12px;font-family:'JetBrains Mono',monospace}
+.config-panel input::placeholder{color:rgba(255,255,255,.35)}
+.config-panel .hint{font-size:10px;color:rgba(255,255,255,.4);margin-top:4px}
+.config-btns{display:flex;gap:8px;margin-top:10px}
+.config-btn{padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-size:11px;font-weight:600;transition:all .2s}
+.config-btn.primary{background:white;color:var(--blue)}
+.config-btn.secondary{background:rgba(255,255,255,.15);color:white}
+
+/* ─── FILTERS ─── */
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+.filter-btn{padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-size:11px;font-weight:600;transition:all .2s}
+.filter-btn.active{background:white;color:var(--blue)}
+.filter-btn.inactive{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.filter-sep{width:1px;height:20px;background:rgba(255,255,255,.15);margin:0 4px}
+.pmo-btn{padding:5px 10px;border-radius:14px;border:none;cursor:pointer;font-size:10px;font-weight:500;transition:all .2s}
+.pmo-btn.active{background:white;color:var(--blue)}
+.pmo-btn.inactive{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75)}
+
+/* ─── CATEGORY PILLS ─── */
+.cat-grid{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cat-pill{border-radius:14px;padding:12px 16px;cursor:pointer;transition:all .15s;min-width:120px;border:1.5px solid transparent}
+.cat-pill:hover{transform:translateY(-1px)}
+
+/* ─── TABLE ─── */
+.detail-card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+table{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11px}
+th{padding:10px 8px;font-weight:700;font-size:10px;color:var(--blueL);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bg);white-space:nowrap}
+td{padding:10px 8px}
+
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap;line-height:18px}
+
+/* ─── PROGRESS BARS ─── */
+.pb-row{display:flex;align-items:center;gap:6px}
+.pb-label{font-size:8px;font-weight:700;width:22px;letter-spacing:.3px}
+.pb-track{flex:1;height:5px;background:#E8E8E8;border-radius:3px;overflow:hidden;min-width:60px}
+.pb-fill{height:100%;border-radius:3px;transition:width .3s}
+.pb-val{font-size:10px;font-weight:700;width:32px;text-align:right}
+
+/* ─── SCORE BADGE ─── */
+.score-tier{display:inline-flex;padding:2px 6px;border-radius:4px;font-size:8px;font-weight:800;color:white;letter-spacing:.5px}
+
+/* ─── FLAG CHIPS ─── */
+.flag-chip{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:16px;border:1px solid transparent;transition:all .15s}
+
+/* ─── PMO BREAKDOWN ─── */
+.pmo-card{background:var(--card);border-radius:16px;padding:18px;margin-top:12px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.pmo-grid{display:flex;gap:8px;flex-wrap:wrap}
+.pmo-item{border-radius:10px;padding:10px 14px;cursor:pointer;transition:all .15s;min-width:100px}
+
+/* ─── LOADING / STATUS ─── */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+.spinner{width:40px;height:40px;border:3px solid var(--bg);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-bar{display:flex;align-items:center;gap:8px;font-size:10px;color:rgba(255,255,255,.5);position:relative;z-index:1;margin-top:12px}
+.status-dot{width:6px;height:6px;border-radius:50%}
+.status-dot.ok{background:#4CAF50}
+.status-dot.err{background:#F44336}
+.status-dot.loading{background:#FFC107;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── FOOTER ─── */
+.footer{text-align:center;padding:18px 0 6px;font-size:10px;color:var(--blueL);opacity:.5}
+
+/* ─── EMPTY ─── */
+.empty{text-align:center;padding:50px 20px}
+.empty .icon{font-size:40px;margin-bottom:10px}
+.empty .title{font-size:14px;font-weight:700;color:var(--green)}
+.empty .desc{font-size:11px;color:var(--blueL);margin-top:4px}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  CONFIGURACIÓN — PEGA TU URL AQUÍ                               ║
+// ╚══════════════════════════════════════════════════════════════════╝
+
+// Esta URL la obtendrás al desplegar el Apps Script como web app
+// Instrucciones en la guía paso a paso
+let API_URL = localStorage.getItem('coolfy_api_url') || '';
+
+// ─── CATEGORIES ─────────────────────────────────────────────────
+const CATEGORIES = [
+  { id: 'incidencia',     label: 'Incidencia abierta',           icon: '🔥', desc: 'Instalaciones con incidencia abierta. Ordenadas por score compuesto (€ en juego × días abierta).', color: '#AD1457', severity: 3, n: 1 },
+  { id: 'inprog_urgente', label: 'In Progress no cuadra — Ejecutada', icon: '🔴', desc: 'Praxedo ya ejecutada/validada pero HubSpot < 50%. Riesgo de instalación sin cobro de máquina.', color: '#C62828', severity: 3, n: 2 },
+  { id: 'fact_desinc',    label: 'Pendiente de facturar',        icon: '💰', desc: 'Praxedo avanzado (>20pp por delante de facturación). Trabajo hecho sin facturar → dinero en la calle.', color: '#00796B', severity: 3, n: 3 },
+  { id: 'lista_cerrar',   label: 'Cierre pendiente',             icon: '✅', desc: 'Todas las intervenciones Praxedo cerradas/validadas. Falta poner fecha fin en HubSpot.', color: '#2E7D32', severity: 2, n: 4 },
+  { id: 'rezagada',       label: 'Rezagadas',                     icon: '📅', desc: 'Fecha plan de operaciones en el pasado y la instalación sigue sin cerrar.', color: '#E65100', severity: 2, n: 5 },
+  { id: 'sin_pmo',        label: 'Sin PMO',                       icon: '👤', desc: 'Ticket sin Ticket Owner asignado. Nadie lo gestiona.', color: '#880E4F', severity: 2, n: 6 },
+  { id: 'inprog_riesgo',  label: 'In Progress no cuadra — Planificada', icon: '🟡', desc: 'Praxedo planificada próximamente pero HubSpot < 50%. A tiempo de corregir.', color: '#E65100', severity: 2, n: 7 },
+  { id: 'sin_praxedo',    label: 'Sin Praxedo',                   icon: '📭', desc: 'Programada en HubSpot pero sin intervenciones creadas en Praxedo.', color: '#4E342E', severity: 2, n: 8 },
+  { id: 'sin_tecnico',    label: 'Sin técnico',                   icon: '👷', desc: 'Programada pero sin pareja instaladora asignada en HubSpot ni Praxedo.', color: '#37474F', severity: 1, n: 9 },
+  { id: 'zombie',         label: 'Estado zombie',                 icon: '👻', desc: 'Tiene Fecha Instalación Final pero el status de HubSpot no es terminal.', color: '#5E35B1', severity: 1, n: 10 },
+  { id: 'desincronizado', label: '% Desincronizado',              icon: '⚡', desc: '% In Progress de HubSpot difiere más de 30 puntos del % In Progress Praxedo.', color: '#1565C0', severity: 1, n: 11 },
+];
+
+const PRIORITY_ORDER = CATEGORIES.map(c => c.id);
+const CITY_MAP = { M: 'Madrid', B: 'Barcelona', V: 'Valencia' };
+const CITY_ICON = { M: '🏛️', B: '🏖️', V: '🍊' };
+const UNIT_ICON = { T:'❄️', A:'🌡️', B:'🏢', K:'🛒', M:'🔧', C:'🔥' };
+const UNIT_NAME = { T:'Tradicional', A:'Aerotermia', B:'B2B2C', K:'Marketplace', M:'Mantenimiento', C:'Calderas' };
+
+const fmt = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+
+// ─── STATE ──────────────────────────────────────────────────────
+let STATE = {
+  data: [],
+  loading: true,
+  error: null,
+  lastUpdate: null,
+  selectedCity: 'todas',
+  selectedPMO: null,
+  selectedCat: null,
+  selectedUnidad: null,
+  showConfig: !API_URL,
+};
+
+// ─── DATA LOADING ───────────────────────────────────────────────
+async function loadData() {
+  if (!API_URL) {
+    STATE.loading = false;
+    STATE.showConfig = true;
+    render();
+    return;
+  }
+  
+  STATE.loading = true;
+  STATE.error = null;
+  render();
+  
+  try {
+    const resp = await fetch(API_URL);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+    STATE.data = json.data || [];
+    STATE.lastUpdate = json.updated || new Date().toISOString();
+    STATE.loading = false;
+    STATE.error = null;
+  } catch (e) {
+    STATE.loading = false;
+    STATE.error = e.message;
+  }
+  
+  render();
+}
+
+// ─── COMPUTED ───────────────────────────────────────────────────
+function getFiltered() {
+  let d = STATE.data;
+  if (STATE.selectedCity !== 'todas') d = d.filter(r => CITY_MAP[r.c] === STATE.selectedCity);
+  if (STATE.selectedPMO) d = d.filter(r => r.p === STATE.selectedPMO);
+  if (STATE.selectedUnidad) d = d.filter(r => (r.u || 'T') === STATE.selectedUnidad);
+  return d;
+}
+
+function computeCascade(records) {
+  const claimed = new Set();
+  const result = {};
+  PRIORITY_ORDER.forEach(catId => {
+    const all = records.filter(r => r.fl && r.fl.includes(catId));
+    const exclusive = all.filter(r => !claimed.has(r.so));
+    result[catId] = { count: exclusive.length, value: exclusive.reduce((a, r) => a + (r.m || 0), 0), items: exclusive };
+    exclusive.forEach(r => { if (r.so) claimed.add(r.so); });
+  });
+  return result;
+}
+
+// ─── RENDER ─────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  const filtered = getFiltered();
+  const cascade = computeCascade(filtered);
+  const pmos = [...new Set(filtered.map(r => r.p).filter(Boolean))].sort();
+  const activeCat = CATEGORIES.find(c => c.id === STATE.selectedCat);
+  
+  // Active items
+  let activeItems;
+  if (STATE.selectedCat) {
+    activeItems = cascade[STATE.selectedCat]?.items || [];
+  } else {
+    const seen = new Set();
+    activeItems = [];
+    CATEGORIES.filter(c => c.severity >= 2).forEach(cat => {
+      (cascade[cat.id]?.items || []).forEach(r => {
+        if (!seen.has(r.so)) { seen.add(r.so); activeItems.push(r); }
+      });
+    });
+  }
+  
+  // Sort
+  activeItems = [...activeItems].sort((a, b) => {
+    if (STATE.selectedCat === 'incidencia') return (b.is || 0) - (a.is || 0);
+    if (STATE.selectedCat === 'fact_desinc') {
+      const sfA = (a.m || 0) * (a.pp || 0) / 100 - (a.rv || 0);
+      const sfB = (b.m || 0) * (b.pp || 0) / 100 - (b.rv || 0);
+      return sfB - sfA;
+    }
+    const sevMax = (r) => Math.max(...(r.fl||[]).map(f => (CATEGORIES.find(c => c.id === f)?.severity || 0)));
+    return sevMax(b) - sevMax(a) || (b.m || 0) - (a.m || 0);
+  });
+  
+  const totalCritical = CATEGORIES.filter(c => c.severity >= 3).reduce((a, c) => a + (cascade[c.id]?.count || 0), 0);
+  const totalHigh = CATEGORIES.filter(c => c.severity >= 2).reduce((a, c) => a + (cascade[c.id]?.count || 0), 0);
+  
+  const pendingBilling = (cascade.fact_desinc?.items || []).reduce((a, r) => {
+    const expected = (r.m || 0) * (r.pp || 0) / 100;
+    return a + Math.max(expected - (r.rv || 0), 0);
+  }, 0);
+  
+  const incidentPending = (cascade.incidencia?.items || []).reduce((a, r) => a + (r.ip || 0), 0);
+  
+  const isIncView = STATE.selectedCat === 'incidencia';
+  const isBillView = STATE.selectedCat === 'fact_desinc';
+  
+  const updStr = STATE.lastUpdate ? new Date(STATE.lastUpdate).toLocaleString('es-ES') : '—';
+  
+  app.innerHTML = `
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1>🛡️ Operations Assurance</h1>
+          <div class="sub">Coolfy Clima · Reunión semanal</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="toggleConfig()" class="config-btn secondary" style="font-size:10px;padding:4px 10px">⚙️ Config</button>
+          <button onclick="loadData()" class="config-btn secondary" style="font-size:10px;padding:4px 10px">🔄 Actualizar</button>
+        </div>
+      </div>
+      
+      ${STATE.showConfig ? renderConfig() : ''}
+      
+      ${STATE.loading ? `
+        <div class="loading" style="padding:30px"><div class="spinner"></div><div style="color:rgba(255,255,255,.7)">Cargando datos...</div></div>
+      ` : STATE.error ? `
+        <div style="text-align:center;padding:20px;color:#ff8a80">
+          <div style="font-size:24px;margin-bottom:8px">⚠️</div>
+          <div style="font-size:13px;font-weight:600">Error cargando datos</div>
+          <div style="font-size:11px;opacity:.7;margin-top:4px">${STATE.error}</div>
+          <div style="font-size:10px;opacity:.5;margin-top:8px">Revisa que la URL del Apps Script sea correcta y esté desplegada</div>
+        </div>
+      ` : `
+        <!-- SUMMARY -->
+        <div class="summary">
+          <div class="summary-card" style="background:rgba(198,40,40,.25);border:1px solid rgba(198,40,40,.5)">
+            <div class="label">Crítico</div>
+            <div class="val" style="font-size:30px">${totalCritical}</div>
+          </div>
+          <div class="summary-card" style="background:rgba(230,81,0,.2);border:1px solid rgba(230,81,0,.4)">
+            <div class="label">Requiere acción</div>
+            <div class="val" style="font-size:30px">${totalHigh}</div>
+          </div>
+          <div class="summary-card" style="background:rgba(173,20,87,.25);border:1px solid rgba(173,20,87,.5)">
+            <div class="label">🔥 € Incidencias</div>
+            <div class="val mono" style="font-size:20px">${fmt(incidentPending)}</div>
+          </div>
+          <div class="summary-card" style="background:rgba(0,121,107,.25);border:1px solid rgba(0,121,107,.5)">
+            <div class="label">💰 Pte facturar</div>
+            <div class="val mono" style="font-size:20px">${fmt(pendingBilling)}</div>
+          </div>
+        </div>
+        
+        <!-- FILTERS -->
+        <div class="filters">
+          ${['todas','Madrid','Barcelona','Valencia'].map(city => `
+            <button onclick="setCity('${city}')" class="filter-btn ${STATE.selectedCity === city ? 'active' : 'inactive'}">
+              ${city === 'todas' ? '🌍 Todas' : (CITY_ICON[city[0]] || '') + ' ' + city}
+            </button>
+          `).join('')}
+          ${pmos.length > 0 ? '<div class="filter-sep"></div>' : ''}
+          ${pmos.map(pmo => `
+            <button onclick="setPMO('${pmo}')" class="pmo-btn ${STATE.selectedPMO === pmo ? 'active' : 'inactive'}">${pmo}</button>
+          `).join('')}
+        </div>
+        
+        <!-- STATUS -->
+        <div class="status-bar">
+          <span class="status-dot ok"></span>
+          <span>Datos actualizados: ${updStr}</span>
+          <span>·</span>
+          <span>${STATE.data.length} registros</span>
+        </div>
+      `}
+    </div>
+    
+    ${!STATE.loading && !STATE.error ? `
+      <!-- CATEGORY PILLS -->
+      <div class="cat-grid">
+        ${CATEGORIES.map(cat => {
+          const st = cascade[cat.id] || { count: 0, value: 0 };
+          const isActive = STATE.selectedCat === cat.id;
+          const isBilling = cat.id === 'fact_desinc';
+          const isInc = cat.id === 'incidencia';
+          return `
+            <div class="cat-pill" onclick="setCat('${cat.id}')" style="
+              background:${isActive ? cat.color : 'white'};
+              border-color:${st.count > 0 ? cat.color : 'transparent'};
+              ${st.count === 0 ? 'opacity:.45;' : ''}
+            ">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                <span style="font-size:20px">${cat.icon}</span>
+                <span style="font-size:26px;font-weight:800;color:${isActive ? 'white' : cat.color};letter-spacing:-1px;line-height:1;margin-right:18px">${st.count}</span>
+              </div>
+              <div style="font-size:11px;font-weight:700;color:${isActive ? 'white' : '#333'};line-height:1.3;margin-bottom:4px">${cat.label}</div>
+              <div class="mono" style="font-size:11px;font-weight:600;color:${isActive ? 'rgba(255,255,255,.75)' : '#658398'}">
+                ${fmt(st.value)}
+                ${isBilling && st.count > 0 ? `<div style="font-size:9px;margin-top:2px;color:${isActive ? 'rgba(255,255,255,.6)' : '#00796B'}">~${fmt(pendingBilling)} pte facturar</div>` : ''}
+                ${isInc && st.count > 0 ? `<div style="font-size:9px;margin-top:2px;color:${isActive ? 'rgba(255,255,255,.6)' : '#AD1457'}">${fmt(incidentPending)} en juego</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      
+      <!-- DETAIL TABLE -->
+      <div class="detail-card">
+        <div class="detail-header">
+          <div>
+            <div style="font-size:16px;font-weight:700;color:${activeCat ? activeCat.color : '#1A5365'}">
+              ${activeCat ? activeCat.icon + ' ' + activeCat.n + '. ' + activeCat.label : '⚠️ Todas las alertas críticas y altas'}
+            </div>
+            <div style="font-size:11px;color:var(--blueL);margin-top:3px;max-width:600px;line-height:1.4">
+              ${activeCat ? activeCat.desc : activeItems.length + ' registros que requieren acción · ' + fmt(activeItems.reduce((a, r) => a + (r.m || 0), 0))}
+            </div>
+          </div>
+          <div style="background:var(--bg);padding:6px 14px;border-radius:10px">
+            <span style="font-size:20px;font-weight:800;color:var(--blue)">${activeItems.length}</span>
+            <span style="font-size:10px;color:var(--blueL);margin-left:4px">items</span>
+          </div>
+        </div>
+        
+        ${activeItems.length > 0 ? `
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  ${['SO','','PMO','Unidad','Ticket','Importe','Status HS','% HS / PRX / REV','Praxedo',
+                    isIncView ? 'Score' : isBillView ? 'Pte Facturar' : 'Fecha Plan',
+                    '','Anomalías'].map((h,i) => 
+                    `<th style="text-align:${i===5||i===9?'right':'left'}">${h}</th>`
+                  ).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${activeItems.slice(0, 100).map((r, idx) => {
+                  const maxSev = Math.max(...(r.fl||[]).map(f => (CATEGORIES.find(c => c.id === f)?.severity || 0)));
+                  const rowBg = isIncView ? (r.is > 200000 ? '#FFF0F3' : r.is > 50000 ? '#FFF5F5' : '#FFFAF5')
+                    : isBillView && (r.fl||[]).includes('fact_desinc') ? '#F0FFF4'
+                    : maxSev >= 3 ? '#FFF5F5' : maxSev >= 2 ? '#FFFAF5' : (idx % 2 === 0 ? 'white' : '#FAFBFC');
+                  const shortfall = (r.m || 0) * (r.pp || 0) / 100 - (r.rv || 0);
+                  
+                  const statusColor = r.st?.includes('progreso') ? '#1565C0' :
+                    r.st?.includes('Programada') ? '#658398' :
+                    r.st?.includes('incidencia') || r.st?.includes('Impago') ? '#C62828' :
+                    r.st?.includes('Terminada') || r.st?.includes('Factura') ? '#2E7D32' :
+                    r.st?.includes('programar') ? '#F57F17' :
+                    r.st?.includes('legal') ? '#880E4F' : '#658398';
+                  
+                  // Progress bars
+                  const hasP = r.pp !== undefined && r.pp >= 0;
+                  const hasR = r.rp !== undefined && r.rp > 0;
+                  let pbHtml = `
+                    <div style="display:flex;flex-direction:column;gap:3px;min-width:140px">
+                      <div class="pb-row"><span class="pb-label" style="color:#E65100">HS</span><div class="pb-track"><div class="pb-fill" style="width:${Math.min(r.hp||0,100)}%;background:#E65100"></div></div><span class="pb-val mono" style="color:#E65100">${r.hp||0}%</span></div>
+                      ${hasP ? `<div class="pb-row"><span class="pb-label" style="color:#1565C0">PRX</span><div class="pb-track"><div class="pb-fill" style="width:${Math.min(r.pp||0,100)}%;background:#1565C0"></div></div><span class="pb-val mono" style="color:#1565C0">${r.pp||0}%</span></div>` : ''}
+                      ${hasR ? `<div class="pb-row"><span class="pb-label" style="color:#212121">REV</span><div class="pb-track"><div class="pb-fill" style="width:${Math.min(r.rp||0,100)}%;background:#212121"></div></div><span class="pb-val mono" style="color:#212121">${r.rp > 100 ? r.rp.toFixed(0) : (r.rp||0)}%</span></div>` : ''}
+                    </div>`;
+                  
+                  // Praxedo ratio
+                  let prxHtml = '<span style="color:#CCC">—</span>';
+                  if (r.prx) {
+                    const parts = r.prx.split('/').map(Number);
+                    const allDone = parts[0] === parts[1];
+                    prxHtml = `<span style="color:${allDone?'#2E7D32':'#E65100'};font-weight:600" class="mono">${r.prx}</span>`;
+                  }
+                  
+                  // Last column value
+                  let lastCol = '';
+                  if (isIncView) {
+                    const tier = (r.is||0) > 200000 ? {bg:'#C62828',l:'CRÍTICO'} : (r.is||0) > 50000 ? {bg:'#E65100',l:'ALTO'} : (r.is||0) > 10000 ? {bg:'#F57F17',l:'MEDIO'} : {bg:'#78909C',l:'BAJO'};
+                    lastCol = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="score-tier" style="background:${tier.bg}">${tier.l}</span><span class="mono" style="font-size:9px;color:#666">${r.id||0}d · ${fmt(r.ip||0)}</span></div>`;
+                  } else if (isBillView) {
+                    lastCol = shortfall > 0 ? `<span style="color:#00796B;font-weight:700" class="mono">${fmt(shortfall)}</span>` : '<span style="color:#999">—</span>';
+                  } else {
+                    lastCol = `<span style="color:#666;font-size:10px" class="mono">${r.fp || r.ff || '—'}</span>`;
+                  }
+                  
+                  // Flags
+                  const flagsHtml = (r.fl||[]).sort((a,b) => {
+                    const na = CATEGORIES.find(c => c.id === a)?.n || 99;
+                    const nb = CATEGORIES.find(c => c.id === b)?.n || 99;
+                    return na - nb;
+                  }).map(f => {
+                    const cat = CATEGORIES.find(c => c.id === f);
+                    if (!cat) return '';
+                    const sel = STATE.selectedCat === f;
+                    return `<span class="flag-chip" onclick="event.stopPropagation();setCat('${f}')" style="background:${sel?cat.color:cat.color+'12'};color:${sel?'white':cat.color};border-color:${sel?cat.color:'transparent'}">${cat.icon} ${cat.label.length > 20 ? cat.label.split('—')[0].trim() : cat.label}</span>`;
+                  }).join('');
+                  
+                  return `<tr style="background:${rowBg}">
+                    <td class="mono" style="font-size:9px;font-weight:500;color:var(--blue);white-space:nowrap">${r.so}</td>
+                    <td style="font-size:14px;text-align:center">${CITY_ICON[r.c]||''}</td>
+                    <td style="font-size:11px;font-weight:600;color:${r.p?'#333':'#C62828'}">${r.p||'—'}</td>
+                    <td style="text-align:center" title="${UNIT_NAME[r.u||'T']}"><span style="font-size:13px">${UNIT_ICON[r.u||'T']}</span></td>
+                    <td style="font-size:10px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#555" title="${(r.t||'').replace(/"/g,'&quot;')}">${r.t}</td>
+                    <td class="mono" style="text-align:right;font-weight:700;font-size:11px;color:#333">${fmt(r.m)}</td>
+                    <td><span class="badge" style="background:${statusColor}15;color:${statusColor}">${r.st}</span></td>
+                    <td>${pbHtml}</td>
+                    <td class="mono" style="text-align:center">${prxHtml}</td>
+                    <td style="text-align:right">${lastCol}</td>
+                    <td style="text-align:center;font-size:14px" title="${r.ia?'Incidencia abierta':''}">${r.ia?'🔥':''}</td>
+                    <td><div style="display:flex;gap:3px;flex-wrap:wrap">${flagsHtml}</div></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${activeItems.length > 100 ? `<div style="text-align:center;padding:14px;color:var(--blueL);font-size:11px;background:var(--bg);border-radius:10px;margin-top:8px">Mostrando 100 de ${activeItems.length} registros</div>` : ''}
+        ` : `
+          <div class="empty">
+            <div class="icon">✅</div>
+            <div class="title">Sin anomalías</div>
+            <div class="desc">Todo en orden para esta vista</div>
+          </div>
+        `}
+      </div>
+      
+      ${STATE.selectedCat && (cascade[STATE.selectedCat]?.count || 0) > 0 ? `
+        <!-- PMO BREAKDOWN -->
+        <div class="pmo-card">
+          <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:12px">Desglose por PMO</div>
+          <div class="pmo-grid">
+            ${(() => {
+              const items = cascade[STATE.selectedCat]?.items || [];
+              const byPmo = {};
+              items.forEach(r => { const k = r.p || 'Sin PMO'; if(!byPmo[k]) byPmo[k]={count:0,value:0}; byPmo[k].count++; byPmo[k].value += r.m||0; });
+              return Object.entries(byPmo).sort((a,b)=>b[1].count-a[1].count).map(([pmo, st]) => `
+                <div class="pmo-item" onclick="setPMO('${pmo === 'Sin PMO' ? '' : pmo}')" style="background:${STATE.selectedPMO===pmo?activeCat.color+'12':'var(--bg)'};border:1.5px solid ${STATE.selectedPMO===pmo?activeCat.color:'transparent'}">
+                  <div style="font-size:11px;font-weight:700;color:#333">${pmo}</div>
+                  <div style="display:flex;gap:8px;align-items:baseline;margin-top:2px">
+                    <span style="font-size:18px;font-weight:800;color:${activeCat.color}">${st.count}</span>
+                    <span class="mono" style="font-size:10px;color:var(--blueL)">${fmt(st.value)}</span>
+                  </div>
+                </div>
+              `).join('');
+            })()}
+          </div>
+        </div>
+      ` : ''}
+      
+      <div class="footer">Fuentes: HubSpot · Holded · Praxedo · Libro Contable · Actualizado ${updStr}</div>
+    ` : ''}
+  `;
+}
+
+function renderConfig() {
+  return `
+    <div class="config-panel">
+      <label>🔗 URL del Google Apps Script (Web App)</label>
+      <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/XXXXXXXXX/exec" value="${API_URL}">
+      <div class="hint">Pega aquí la URL que obtienes al desplegar el Apps Script como Web App (ver guía paso a paso)</div>
+      <div class="config-btns">
+        <button class="config-btn primary" onclick="saveConfig()">💾 Guardar y cargar datos</button>
+        <button class="config-btn secondary" onclick="toggleConfig()">Cancelar</button>
+      </div>
+    </div>
+  `;
+}
+
+// ─── ACTIONS ────────────────────────────────────────────────────
+function setCity(city) { STATE.selectedCity = city; STATE.selectedPMO = null; render(); }
+function setPMO(pmo) { STATE.selectedPMO = STATE.selectedPMO === pmo ? null : (pmo || null); render(); }
+function setCat(cat) { STATE.selectedCat = STATE.selectedCat === cat ? null : cat; render(); }
+function toggleConfig() { STATE.showConfig = !STATE.showConfig; render(); }
+
+function saveConfig() {
+  const input = document.getElementById('apiUrlInput');
+  if (input) {
+    API_URL = input.value.trim();
+    localStorage.setItem('coolfy_api_url', API_URL);
+    STATE.showConfig = false;
+    loadData();
+  }
+}
+
+// ─── INIT ───────────────────────────────────────────────────────
+if (API_URL) {
+  loadData();
+} else {
+  STATE.loading = false;
+  STATE.showConfig = true;
+  render();
+}
+</script>
+</body>
+</html>
